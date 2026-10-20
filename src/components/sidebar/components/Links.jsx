@@ -10,6 +10,15 @@ export function SidebarLinks(props) {
 
   const { routes } = props;
 
+  const isSuperAdmin = (() => {
+    try {
+      const user = JSON.parse(localStorage.getItem("user") || "{}");
+      return (user.adminRole || user.admin?.adminRole || user.admin?.role || user.role) === "super_admin";
+    } catch {
+      return false;
+    }
+  })();
+
   // verifies if routeName is the one active (in browser input)
   const activeRoute = (routeName) => {
     return location.pathname.includes(routeName);
@@ -24,6 +33,9 @@ export function SidebarLinks(props) {
       ) {
         // Skip routes marked as invisible
         if (route.invisible) {
+          return null;
+        }
+        if (route.superAdminOnly && !isSuperAdmin) {
           return null;
         }
 

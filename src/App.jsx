@@ -4,6 +4,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import RtlLayout from "layouts/rtl";
 import AdminLayout from "layouts/admin";
 import AuthLayout from "layouts/auth";
+import AcceptInvitation from "views/auth/AcceptInvitation";
 
 const App = () => {
   const [isAuth, setIsAuth] = useState(() => {
@@ -27,6 +28,7 @@ const App = () => {
 
   return (
     <Routes>
+      <Route path="/admin/accept-invitation" element={<AcceptInvitation />} />
       <Route path="auth/*" element={<AuthLayout />} />
       <Route
         path="admin/*"

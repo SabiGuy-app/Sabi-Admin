@@ -76,6 +76,8 @@ const KYCPage = () => {
   }, [entityType, id, location.state, queryEntityType]);
 
   const isServiceUser = entityType === "users" || provider?.role === "buyer";
+  const providerKYCComplete = Number(provider?.kycLevel || 0) >= 4;
+  const providerKYCPending = Number(provider?.kycLevel || 0) === 3;
 
   const handleApproveKYC = async () => {
     try {
@@ -139,7 +141,10 @@ const KYCPage = () => {
     if (provider?.kycVerified) {
       return "from-green-500 via-emerald-500 to-success-800";
     }
-    if (provider?.kycCompleted) {
+    if (isServiceUser ? provider?.kycCompleted : providerKYCComplete) {
+      return "from-yellow-500 via-amber-500 to-orange-700";
+    }
+    if (!isServiceUser && providerKYCPending) {
       return "from-yellow-500 via-amber-500 to-orange-700";
     }
     return "from-red-500 via-rose-500 to-red-700";
@@ -149,8 +154,11 @@ const KYCPage = () => {
     if (provider?.kycVerified) {
       return "KYC Verified";
     }
-    if (provider?.kycCompleted) {
-      return "KYC Pending Review";
+    if (isServiceUser ? provider?.kycCompleted : providerKYCComplete) {
+      return isServiceUser ? "KYC Pending Review" : "KYC Completed";
+    }
+    if (!isServiceUser && providerKYCPending) {
+      return "KYC Pending";
     }
     return "KYC Incomplete";
   };
@@ -252,7 +260,12 @@ const KYCPage = () => {
                     <MdCheckCircle className="h-3 w-3" />
                     Verified
                   </>
-                ) : provider.kycCompleted ? (
+                ) : (isServiceUser ? provider.kycCompleted : providerKYCComplete) ? (
+                  <>
+                    <MdPending className="h-3 w-3" />
+                    {isServiceUser ? "Pending Review" : "Completed"}
+                  </>
+                ) : !isServiceUser && providerKYCPending ? (
                   <>
                     <MdPending className="h-3 w-3" />
                     Pending
@@ -288,7 +301,7 @@ const KYCPage = () => {
         <div className="mb-6 flex gap-3">
           <button
             onClick={handleApproveKYC}
-            disabled={approving}
+            disabled={approving || (!isServiceUser && !providerKYCComplete)}
             className="inline-flex items-center gap-2 rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-green-600 disabled:opacity-50"
           >
             {approving ? (
@@ -306,7 +319,7 @@ const KYCPage = () => {
           {!isServiceUser && (
             <button
               onClick={() => setShowRejectModal(true)}
-              disabled={rejecting}
+              disabled={rejecting || (!isServiceUser && !providerKYCComplete)}
               className="inline-flex items-center gap-2 rounded-lg bg-red-500 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-red-600 disabled:opacity-50"
             >
               <MdCancel className="h-4 w-4" />

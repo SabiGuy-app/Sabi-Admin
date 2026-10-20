@@ -79,12 +79,21 @@ const KYCList = () => {
           phone: record.phoneNumber,
           kycStatus: record.kycVerified
             ? "verified"
+            : currentEntity.role === "provider"
+            ? Number(record.kycLevel || 0) >= 4
+              ? "completed"
+              : Number(record.kycLevel || 0) === 3
+              ? "pending"
+              : "incomplete"
             : record.kycCompleted || record.ninSlip
             ? "pending"
             : "incomplete",
           kycLevel: record.kycLevel || 0,
           kycVerified: Boolean(record.kycVerified),
-          kycCompleted: Boolean(record.kycCompleted || record.ninSlip),
+          kycCompleted:
+            currentEntity.role === "provider"
+              ? Number(record.kycLevel || 0) >= 4
+              : Boolean(record.kycCompleted || record.ninSlip),
           profilePicture: record.profilePicture,
           createdAt: record.createdAt
             ? new Date(record.createdAt).toLocaleDateString("en-US", {
@@ -129,15 +138,19 @@ const KYCList = () => {
         return records.filter((record) => record.kycVerified);
       case "pending":
         return records.filter(
-          (record) => record.kycCompleted && !record.kycVerified
+          (record) => currentEntity.role === "provider"
+            ? record.kycLevel === 3
+            : record.kycCompleted && !record.kycVerified
         );
+      case "completed":
+        return records.filter((record) => currentEntity.role === "provider" && record.kycLevel >= 4 && !record.kycVerified);
       case "incomplete":
-        return records.filter((record) => !record.kycCompleted);
+        return records.filter((record) => currentEntity.role === "provider" ? record.kycLevel < 3 : !record.kycCompleted);
       case "all":
       default:
         return records;
     }
-  }, [activeTab, records]);
+  }, [activeTab, records, currentEntity.role]);
 
   const handleEntityChange = (nextEntityType) => {
     setEntityType(nextEntityType);
@@ -154,6 +167,8 @@ const KYCList = () => {
     switch (status) {
       case "verified":
         return "bg-green-100 text-green-700";
+      case "completed":
+        return "bg-emerald-100 text-emerald-700";
       case "pending":
         return "bg-yellow-100 text-yellow-700";
       case "incomplete":
@@ -166,6 +181,8 @@ const KYCList = () => {
   const getStatusIcon = (status) => {
     switch (status) {
       case "verified":
+        return <MdVerified className="h-4 w-4" />;
+      case "completed":
         return <MdVerified className="h-4 w-4" />;
       case "pending":
         return <MdPending className="h-4 w-4" />;
@@ -306,10 +323,22 @@ const KYCList = () => {
                     : "text-gray-600 dark:text-gray-400"
                 }`}
               >
-                Pending Review (
-                {records.filter((p) => p.kycCompleted && !p.kycVerified).length}
-                )
+                {entityType === "providers"
+                  ? `Pending (Level 3) (${records.filter((p) => p.kycLevel === 3).length})`
+                  : `Pending Review (${records.filter((p) => p.kycCompleted && !p.kycVerified).length})`}
               </button>
+              {entityType === "providers" && (
+              <button
+                onClick={() => handleTabChange("completed")}
+                className={`px-4 pb-3 font-medium transition-all ${
+                  activeTab === "completed"
+                    ? "border-b-2 border-brand-500 text-brand-500"
+                    : "text-gray-600 dark:text-gray-400"
+                }`}
+              >
+                Completed (Level 4) ({records.filter((p) => p.kycLevel >= 4 && !p.kycVerified).length})
+              </button>
+              )}
               <button
                 onClick={() => handleTabChange("verified")}
                 className={`px-4 pb-3 font-medium transition-all ${
@@ -328,7 +357,7 @@ const KYCList = () => {
                     : "text-gray-600 dark:text-gray-400"
                 }`}
               >
-                Incomplete ({records.filter((p) => !p.kycCompleted).length})
+                Incomplete ({records.filter((p) => entityType === "providers" ? p.kycLevel < 3 : !p.kycCompleted).length})
               </button>
             </div>
 

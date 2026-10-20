@@ -7,12 +7,16 @@ import DataTables from "views/admin/tables";
 import AllUsers from "views/admin/users/AllUsers";
 import ServiceUsers from "views/admin/users/ServiceUsers";
 import ServiceProviders from "views/admin/users/ServiceProviders";
+import Businesses from "views/admin/businesses/Businesses";
+import BusinessDetails from "views/admin/businesses/BusinessDetails";
+import BusinessKYC from "views/admin/businesses/BusinessKYC";
 import AllBookings from "views/admin/bookings/AllBookings";
 import BookingDetails from "views/admin/bookings/BookingDetails";
 import ProviderBookings from "views/admin/bookings/ProviderBookings";
 import PlatformFeePage from "views/admin/platform-fee";
 import KYCList from "views/admin/kyc/KYCList";
 import KYCPage from "views/admin/kyc/kyc";
+import InviteAdmin from "views/admin/InviteAdmin";
 
 // Auth Imports
 import SignIn from "views/auth/SignIn";
@@ -29,6 +33,8 @@ import {
   MdRateReview,
   MdPeopleOutline,
   MdLogout,
+  MdVerified,
+  MdPersonAddAlt1,
 } from "react-icons/md";
 
 const routes = [
@@ -38,6 +44,14 @@ const routes = [
     path: "default",
     icon: <MdHome className="h-6 w-6" />,
     component: <MainDashboard />,
+  },
+  {
+    name: "Invite Admin",
+    layout: "/admin",
+    path: "invite-admin",
+    icon: <MdPersonAddAlt1 className="h-6 w-6" />,
+    component: <InviteAdmin />,
+    superAdminOnly: true,
   },
   {
     name: "All Users",
@@ -59,6 +73,28 @@ const routes = [
     path: "service-providers",
     icon: <MdBusiness className="h-6 w-6" />,
     component: <ServiceProviders />,
+  },
+  {
+    name: "Businesses",
+    layout: "/admin",
+    path: "businesses",
+    icon: <MdBusiness className="h-6 w-6" />,
+    component: <Businesses />,
+  },
+  {
+    name: "Business KYC",
+    layout: "/admin",
+    path: "business-kyc",
+    icon: <MdVerified className="h-6 w-6" />,
+    component: <BusinessKYC />,
+  },
+  {
+    name: "Business KYC Review",
+    layout: "/admin",
+    path: "business-kyc/:id",
+    icon: <MdVerified className="h-6 w-6" />,
+    component: <BusinessKYC />,
+    invisible: true,
   },
 
   {
@@ -104,6 +140,14 @@ const routes = [
     path: "user-bookings/:id",
     icon: <MdPayments className="h-6 w-6" />,
     component: <ProviderBookings />,
+    invisible: true,
+  },
+  {
+    name: "Business Details",
+    layout: "/admin",
+    path: "business-details/:id",
+    icon: <MdBusiness className="h-6 w-6" />,
+    component: <BusinessDetails />,
     invisible: true,
   },
   // {

@@ -165,6 +165,24 @@ export const userAPI = {
   deleteUser: (userId) => apiDelete(`/users/${userId}`),
 };
 
+export const businessAPI = {
+  getAllBusinesses: (page = 1, limit = 10) =>
+    apiGet(`/businesses/getAllBusinesses?page=${page}&limit=${limit}`),
+
+  getBusinessById: (businessId) => apiGet(`/businesses/${businessId}`),
+
+  updateBusiness: (businessId, data) => apiPut(`/businesses/${businessId}`, data),
+
+  deactivateBusiness: (businessId) =>
+    apiPatch(`/businesses/${businessId}/deactivate`, {}),
+
+  verifyBusinessKYC: (businessId) =>
+    apiPatch(`/admin/businesses/${businessId}/kyc/verify`),
+
+  disputeBusinessKYC: (businessId, reason) =>
+    apiPatch(`/admin/businesses/${businessId}/kyc/dispute`, { reason }),
+};
+
 /**
  * Authentication API endpoints
  */
@@ -182,6 +200,11 @@ export const authAPI = {
 
   adminCreate: (email, password, fullName) =>
     apiPost("/admin/create", { email, password, fullName }),
+
+  inviteAdmin: (data) => apiPost("/admin/invitations", data),
+
+  acceptAdminInvitation: (token, password) =>
+    apiPost("/admin/invitations/accept", { token, password }),
 };
 
 /**

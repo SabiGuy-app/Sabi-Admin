@@ -5,6 +5,7 @@ import Sidebar from "components/sidebar";
 import Footer from "components/footer/Footer";
 import routes from "routes.js";
 import UserDetails from "views/admin/users/UserDetails";
+import BusinessDetails from "views/admin/businesses/BusinessDetails";
 
 export default function Admin(props) {
   const { ...rest } = props;
@@ -82,6 +83,10 @@ export default function Admin(props) {
                 <Route
                   path="/user-details/:id"
                   element={<UserDetails />}
+                />
+                <Route
+                  path="/business-details/:id"
+                  element={<BusinessDetails />}
                 />
 
                 <Route
