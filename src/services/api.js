@@ -169,6 +169,9 @@ export const businessAPI = {
   getAllBusinesses: (page = 1, limit = 10) =>
     apiGet(`/businesses/getAllBusinesses?page=${page}&limit=${limit}`),
 
+  getOnlineBusinesses: (page = 1, limit = 10) =>
+    apiGet(`/admin/online-businesses?page=${page}&limit=${limit}`),
+
   getBusinessById: (businessId) => apiGet(`/businesses/${businessId}`),
 
   updateBusiness: (businessId, data) => apiPut(`/businesses/${businessId}`, data),
@@ -270,6 +273,15 @@ export const marketplaceAPI = {
   deleteListing: (listingId) => apiDelete(`/marketplace/${listingId}`),
 };
 
+export const productsAPI = {
+  getAllProducts: () => apiGet("/products/all-products"),
+  reviewProduct: (productId, status, note) =>
+    apiPatch(`/products/${productId}/review`, {
+      status,
+      ...(note?.trim() ? { note: note.trim() } : {}),
+    }),
+};
+
 /**
  * Transactions API endpoints
  */
@@ -346,6 +358,7 @@ const apiService = {
   dashboardAPI,
   kycAPI,
   marketplaceAPI,
+  productsAPI,
   transactionsAPI,
   bookingsAPI,
 };

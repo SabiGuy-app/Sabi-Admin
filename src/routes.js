@@ -17,6 +17,7 @@ import PlatformFeePage from "views/admin/platform-fee";
 import KYCList from "views/admin/kyc/KYCList";
 import KYCPage from "views/admin/kyc/kyc";
 import InviteAdmin from "views/admin/InviteAdmin";
+import Products from "views/admin/products/Products";
 
 // Auth Imports
 import SignIn from "views/auth/SignIn";
@@ -35,6 +36,7 @@ import {
   MdLogout,
   MdVerified,
   MdPersonAddAlt1,
+  MdInventory2,
 } from "react-icons/md";
 
 const routes = [
@@ -80,6 +82,21 @@ const routes = [
     path: "businesses",
     icon: <MdBusiness className="h-6 w-6" />,
     component: <Businesses />,
+  },
+  {
+    name: "Products",
+    layout: "/admin",
+    path: "products",
+    icon: <MdInventory2 className="h-6 w-6" />,
+    component: <Products />,
+  },
+  {
+    name: "Product Review",
+    layout: "/admin",
+    path: "products/:id",
+    icon: <MdInventory2 className="h-6 w-6" />,
+    component: <Products />,
+    invisible: true,
   },
   {
     name: "Business KYC",
