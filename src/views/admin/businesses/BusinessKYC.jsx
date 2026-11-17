@@ -12,6 +12,26 @@ const unwrap = (response) => response?.data?.business || response?.data?.user ||
 const levelOf = (business) => Number(business?.kycLevel || 0);
 const isComplete = (business) => levelOf(business) >= 4;
 const dateLabel = (value) => value ? new Date(value).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "N/A";
+const servicePricingEntries = (service) => {
+  const model = service?.pricingModel;
+  if (model && typeof model === "object" && !Array.isArray(model)) {
+    return Object.entries(model);
+  }
+  if (model) return [[model, service?.price ?? "Not provided"]];
+  if (service?.price !== undefined && service?.price !== null) {
+    return [["Price", service.price]];
+  }
+  return [];
+};
+const pricingLabel = (value) =>
+  String(value)
+    .replace(/[_-]/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+const pricingValue = (value) => {
+  if (typeof value === "number") return `₦${value.toLocaleString("en-NG")}`;
+  if (value === undefined || value === null || value === "") return "Not provided";
+  return typeof value === "object" ? JSON.stringify(value) : String(value);
+};
 
 const BusinessKYC = () => {
   const { id } = useParams();
@@ -144,7 +164,10 @@ const BusinessKYC = () => {
           </div></Card>
           <Card extra="w-full p-6 md:col-span-2"><div className="mb-4 flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100 text-orange-600"><MdBadge className="h-5 w-5" /></div><h3 className="text-lg font-bold text-navy-700 dark:text-white">Services & Availability</h3></div>
             <div className="mb-4 grid gap-3 text-sm text-gray-700 dark:text-gray-300 sm:grid-cols-3"><p><b>Service locations:</b> {business.servicePlace?.join?.(", ") || "Not provided"}</p><p><b>Available days:</b> {business.availableDays?.join?.(", ") || "Not provided"}</p><p><b>Hours:</b> {business.businessHours?.start && business.businessHours?.end ? `${business.businessHours.start} – ${business.businessHours.end}` : "Not provided"}</p></div>
-            {business.service?.length ? <div className="grid gap-3 sm:grid-cols-2">{business.service.map((service, index) => <div key={service._id || index} className="rounded-lg border border-gray-100 p-3 text-sm dark:border-gray-700"><p className="font-semibold text-navy-700 dark:text-white">{service.serviceName || `Service ${index + 1}`}</p><p className="mt-1 text-gray-500">{service.pricingModel || "Price"}: {service.price ? `₦${service.price}` : "Not provided"}</p></div>)}</div> : <p className="text-sm text-gray-500">No services listed.</p>}
+            {business.service?.length ? <div className="grid gap-3 sm:grid-cols-2">{business.service.map((service, index) => {
+              const pricing = servicePricingEntries(service);
+              return <div key={service._id || index} className="rounded-lg border border-gray-100 p-3 text-sm dark:border-gray-700"><p className="font-semibold text-navy-700 dark:text-white">{service.serviceName || `Service ${index + 1}`}</p>{pricing.length ? <div className="mt-1 space-y-1 text-gray-500">{pricing.map(([model, price]) => <p key={model}>{pricingLabel(model)}: {pricingValue(price)}</p>)}</div> : <p className="mt-1 text-gray-500">Pricing not provided</p>}</div>;
+            })}</div> : <p className="text-sm text-gray-500">No services listed.</p>}
           </Card>
         </div>
 

@@ -73,19 +73,42 @@ const AllBookings = () => {
           userEmail: booking?.userId?.email || "N/A",
           userPhone: booking?.userId?.phoneNumber || "N/A",
           serviceType: booking?.serviceType,
-          subCategory: booking?.subCategory,
-          pickupLocation: booking?.pickupLocation?.address || "N/A",
+          subCategory:
+            booking?.serviceDetails?.serviceName ||
+            booking?.subCategory ||
+            booking?.title,
+          pickupLocation:
+            booking?.location?.address ||
+            booking?.pickupLocation?.address ||
+            "N/A",
           dropoffLocation: booking?.dropoffLocation?.address || "N/A",
           distance: formatValueWithUnit(booking?.distance),
           duration: formatValueWithUnit(booking?.estimatedDuration),
-          agreedPrice: booking?.agreedPrice,
+          agreedPrice:
+            booking?.agreedPrice ??
+            booking?.budget ??
+            booking?.calculatedPrice,
           calculatedPrice: booking?.calculatedPrice,
           status: booking?.status,
           providerResponse: booking?.providerResponse,
-          modeOfDelivery: booking?.modeOfDelivery || "N/A",
+          modeOfDelivery:
+            booking?.modeOfDelivery ||
+            [booking?.scheduleType, booking?.scheduledTime]
+              .filter(Boolean)
+              .join(" · ") ||
+            "N/A",
           createdAt: formatDateTime(booking?.createdAt),
           providerId: booking?.providerId?._id || booking?.providerId || null,
           providerName: booking?.providerId?.fullName || "N/A",
+          businessId: booking?.businessId?._id || booking?.businessId || null,
+          businessName:
+            booking?.businessId?.businessName ||
+            booking?.businessId?.name ||
+            "Business",
+          requestedStaffCode: booking?.requestedStaffCode,
+          assignedStaff: Array.isArray(booking?.assignedStaff)
+            ? booking.assignedStaff
+            : [],
           rawData: booking,
         }));
 
@@ -145,8 +168,11 @@ const AllBookings = () => {
       paid_escrow: "bg-purple-100 text-purple-700",
       in_transit: "bg-cyan-100 text-cyan-700",
       completed: "bg-green-100 text-green-700",
+      funds_released: "bg-green-100 text-green-700",
       cancelled: "bg-red-100 text-red-700",
+      booking_expired: "bg-red-100 text-red-700",
       pending: "bg-orange-100 text-orange-700",
+      needs_staff: "bg-yellow-100 text-yellow-700",
     };
     return statusColors[status] || "bg-gray-100 text-gray-700";
   };
@@ -192,8 +218,13 @@ const AllBookings = () => {
       </td>
       <td className="border-b border-gray-200 px-4 py-4 dark:border-gray-700">
         <div className="text-sm text-gray-600 dark:text-gray-400">
-          <p className="font-medium">From: {booking.pickupLocation}</p>
-          <p className="font-medium">To: {booking.dropoffLocation}</p>
+          <p className="font-medium">
+            {booking.businessId ? "Service location" : "From"}:{" "}
+            {booking.pickupLocation}
+          </p>
+          {!booking.businessId && (
+            <p className="font-medium">To: {booking.dropoffLocation}</p>
+          )}
           {/* <p className="mt-1 text-xs">
             {booking.distance} • {booking.duration}
           </p> */}
@@ -205,7 +236,7 @@ const AllBookings = () => {
             ₦{booking.agreedPrice || 0}
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Mode: {booking.modeOfDelivery}
+            {booking.businessId ? "Schedule" : "Mode"}: {booking.modeOfDelivery}
           </p>
         </div>
       </td>
@@ -219,7 +250,21 @@ const AllBookings = () => {
         </span>
       </td>
       <td className="border-b border-gray-200 px-4 py-4 dark:border-gray-700">
-        {booking.providerId ? (
+        {booking.businessId ? (
+          <div className="text-sm">
+            <p className="font-medium text-navy-700 dark:text-white">
+              {booking.businessName}
+            </p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {booking.assignedStaff.length} assigned staff
+            </p>
+            {booking.requestedStaffCode && (
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Requested: {booking.requestedStaffCode}
+              </p>
+            )}
+          </div>
+        ) : booking.providerId ? (
           <div className="text-sm">
             <p className="font-medium text-navy-700 dark:text-white">
               {booking.providerName}
@@ -366,7 +411,7 @@ const AllBookings = () => {
                     </th>
                     <th className="border-b border-gray-200 px-4 py-4 text-left dark:border-gray-700">
                       <p className="text-sm font-bold text-navy-700 dark:text-white">
-                        Provider
+                        Provider / Business
                       </p>
                     </th>
                     <th className="border-b border-gray-200 px-4 py-4 text-left dark:border-gray-700">

@@ -87,16 +87,39 @@ const BookingDetails = () => {
       paid_escrow: "bg-purple-100 text-purple-700",
       in_transit: "bg-cyan-100 text-cyan-700",
       completed: "bg-green-100 text-green-700",
+      funds_released: "bg-green-100 text-green-700",
       cancelled: "bg-red-100 text-red-700",
+      booking_expired: "bg-red-100 text-red-700",
       pending: "bg-orange-100 text-orange-700",
+      needs_staff: "bg-yellow-100 text-yellow-700",
     };
     return statusColors[status] || "bg-gray-100 text-gray-700";
   };
 
   const customer = booking?.userId || {};
   const provider = booking?.providerId || {};
-  const pickup = booking?.pickupLocation || {};
+  const business =
+    booking?.businessId && typeof booking.businessId === "object"
+      ? booking.businessId
+      : { _id: booking?.businessId };
+  const isBusinessBooking = Boolean(booking?.businessId);
+  const assignedStaff = Array.isArray(booking?.assignedStaff)
+    ? booking.assignedStaff
+    : [];
+  const requestedStaff =
+    booking?.requestedStaff && typeof booking.requestedStaff === "object"
+      ? booking.requestedStaff
+      : {};
+  const requestedStaffId =
+    typeof booking?.requestedStaff === "string"
+      ? booking.requestedStaff
+      : requestedStaff?._id || booking?.requestedStaffId;
+  const pickup = booking?.pickupLocation || booking?.location || {};
   const dropoff = booking?.dropoffLocation || {};
+  const serviceDetails = booking?.serviceDetails || {};
+  const serviceItems = Array.isArray(serviceDetails?.items)
+    ? serviceDetails.items
+    : [];
   const pricing = booking?.pricing || {};
   const fare = pricing?.fare || {};
   const fees = pricing?.fees || {};
@@ -255,7 +278,10 @@ const BookingDetails = () => {
             </div>
             <div>
               <h2 className="text-2xl font-bold">
-                {toTitleCase(booking?.serviceType)} Booking
+                {serviceDetails?.serviceName ||
+                  booking?.title ||
+                  toTitleCase(booking?.serviceType)}{" "}
+                Booking
               </h2>
               <p className="mt-1 text-sm text-white/80">
                 Booking ID: {booking?._id}
@@ -277,6 +303,11 @@ const BookingDetails = () => {
                 <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-medium">
                   {toTitleCase(booking?.providerResponse)}
                 </span>
+                {isBusinessBooking && (
+                  <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-medium">
+                    {toTitleCase(booking?.businessStatus)}
+                  </span>
+                )}
               </div>
               <div className ="mb-4 mt-6 flex items-center gap-3 md:mb-0">
             <button
@@ -317,11 +348,23 @@ const BookingDetails = () => {
           <SectionTitle
             icon={MdLocationOn}
             title="Route"
-            subtitle="Pickup and dropoff locations"
+            subtitle={
+              isBusinessBooking
+                ? "Business service location"
+                : "Pickup and dropoff locations"
+            }
           />
           <div className="space-y-3 text-sm">
-            <DetailRow label="Pickup" value={pickup?.address || "Not available"} />
-            <DetailRow label="Dropoff" value={dropoff?.address || "Not available"} />
+            <DetailRow
+              label={isBusinessBooking ? "Service Location" : "Pickup"}
+              value={pickup?.address || "Not available"}
+            />
+            {!isBusinessBooking && (
+              <DetailRow
+                label="Dropoff"
+                value={dropoff?.address || "Not available"}
+              />
+            )}
             <DetailRow
               label="Distance"
               value={formatNumber(booking?.distance?.value, booking?.distance?.unit)}
@@ -348,10 +391,12 @@ const BookingDetails = () => {
                       rel="noreferrer"
                       className="font-semibold text-brand-500 hover:text-brand-600"
                     >
-                      Pickup
+                      {isBusinessBooking ? "Service Location" : "Pickup"}
                     </a>
                   ) : (
-                    "Pickup unavailable"
+                    isBusinessBooking
+                      ? "Service location unavailable"
+                      : "Pickup unavailable"
                   )}
                   {dropoffMapLink ? (
                     <a
@@ -368,6 +413,91 @@ const BookingDetails = () => {
             />
           </div>
         </Card>
+
+        {Object.keys(serviceDetails).length > 0 && (
+          <Card extra="w-full p-6">
+            <SectionTitle
+              icon={MdInfo}
+              title="Service Details"
+              subtitle="Requested service and pricing"
+            />
+            <div className="space-y-3 text-sm">
+              <DetailRow
+                label="Service"
+                value={
+                  serviceDetails?.serviceName ||
+                  booking?.subCategory ||
+                  booking?.title ||
+                  "Not available"
+                }
+              />
+              <DetailRow
+                label="Duration"
+                value={
+                  serviceDetails?.duration ||
+                  formatNumber(
+                    booking?.estimatedDuration?.value,
+                    booking?.estimatedDuration?.unit
+                  )
+                }
+              />
+              <DetailRow
+                label="Pricing Option"
+                value={toTitleCase(serviceDetails?.pricingOption)}
+              />
+              <DetailRow
+                label="Service Price"
+                value={formatCurrency(serviceDetails?.price)}
+              />
+              <DetailRow
+                label="Schedule"
+                value={
+                  [
+                    booking?.scheduleType
+                      ? toTitleCase(booking.scheduleType)
+                      : null,
+                    booking?.scheduleDate
+                      ? formatDateTime(booking.scheduleDate)
+                      : null,
+                    booking?.scheduledTime,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || "Not available"
+                }
+              />
+            </div>
+            {serviceItems.length > 0 && (
+              <div className="mt-4 space-y-3">
+                <h4 className="text-sm font-bold text-navy-700 dark:text-white">
+                    Requested Services
+                </h4>
+                {serviceItems.map((item, index) => (
+                    <div
+                      key={item?._id || index}
+                      className="space-y-2 rounded-lg border border-gray-100 p-3 dark:border-gray-700"
+                    >
+                      <DetailRow
+                        label="Service"
+                        value={item?.serviceName || `Service ${index + 1}`}
+                      />
+                      <DetailRow
+                        label="Duration"
+                        value={item?.duration || "Not specified"}
+                      />
+                      <DetailRow
+                        label="Pricing Option"
+                        value={toTitleCase(item?.pricingOption)}
+                      />
+                      <DetailRow
+                        label="Price"
+                        value={formatCurrency(item?.price)}
+                      />
+                    </div>
+                ))}
+              </div>
+            )}
+          </Card>
+        )}
 
         <Card extra="w-full p-6">
           <SectionTitle
@@ -451,10 +581,12 @@ const BookingDetails = () => {
               value={formatCurrency(booking?.driverReceives ?? fees?.driverReceives)}
             />
             <DetailRow
-              label="Provider Receives"
+              label={isBusinessBooking ? "Business / Provider Receives" : "Provider Receives"}
               value={formatCurrency(booking?.providerReceives ?? fees?.providerReceives)}
             />
             <DetailRow label="Agreed Price" value={formatCurrency(booking?.agreedPrice)} />
+            <DetailRow label="Budget" value={formatCurrency(booking?.budget)} />
+            <DetailRow label="Total Amount" value={formatCurrency(booking?.totalAmount)} />
             <DetailRow
               label="Calculated Price"
               value={formatCurrency(booking?.calculatedPrice)}
@@ -465,6 +597,149 @@ const BookingDetails = () => {
             />
           </div>
         </Card>
+
+        {isBusinessBooking && (
+          <Card extra="w-full p-6 md:col-span-2">
+            <SectionTitle
+              icon={MdPeople}
+              title="Business & Staff Assignment"
+              subtitle="Business booking, requested staff, and assigned team"
+            />
+            <div className="grid gap-3 md:grid-cols-2">
+              <DetailRow
+                label="Business"
+                value={business?.businessName || business?.name || "Not available"}
+              />
+              <DetailRow label="Business Email" value={business?.email || "Not available"} />
+              <DetailRow
+                label="Business ID"
+                value={business?._id || "Not available"}
+              />
+              <DetailRow
+                label="Business Address"
+                value={
+                  business?.businessAddress ||
+                  business?.currentLocation?.address ||
+                  "Not available"
+                }
+              />
+              <DetailRow
+                label="Business Status"
+                value={toTitleCase(booking?.businessStatus)}
+              />
+              <DetailRow
+                label="Requested Staff Code"
+                value={
+                  booking?.requestedStaffCode ||
+                  requestedStaff?.staffCode ||
+                  requestedStaff?.code ||
+                  "Not provided"
+                }
+              />
+              <DetailRow
+                label="Requested Staff Name"
+                value={
+                  requestedStaff?.fullName ||
+                  requestedStaff?.name ||
+                  booking?.requestedStaffName ||
+                  "Not provided"
+                }
+              />
+              <DetailRow
+                label="Requested Staff Email"
+                value={requestedStaff?.email || booking?.requestedStaffEmail || "Not provided"}
+              />
+              <DetailRow
+                label="Requested Staff Phone"
+                value={
+                  requestedStaff?.phoneNumber ||
+                  booking?.requestedStaffPhone ||
+                  "Not provided"
+                }
+              />
+              <DetailRow
+                label="Requested Staff ID"
+                value={requestedStaffId || "Not provided"}
+              />
+            </div>
+            <div className="mt-5">
+              <h4 className="mb-3 text-sm font-bold text-navy-700 dark:text-white">
+                Assigned Staff ({assignedStaff.length})
+              </h4>
+              {assignedStaff.length > 0 ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {assignedStaff.map((assignment, index) => {
+                    const staff =
+                      assignment?.staff && typeof assignment.staff === "object"
+                        ? assignment.staff
+                        : {};
+                    const assignedProvider =
+                      assignment?.provider &&
+                      typeof assignment.provider === "object"
+                        ? assignment.provider
+                        : {};
+                    const staffId =
+                      typeof assignment?.staff === "string"
+                        ? assignment.staff
+                        : staff?._id || assignment?.staffId;
+                    const assignedProviderId =
+                      typeof assignment?.provider === "string"
+                        ? assignment.provider
+                        : assignedProvider?._id;
+
+                    return (
+                      <div
+                        key={assignment?._id || staffId || index}
+                        className="space-y-2 rounded-lg border border-gray-100 p-3 dark:border-gray-700"
+                      >
+                        <DetailRow
+                          label="Staff Name"
+                          value={
+                            staff?.fullName ||
+                            staff?.name ||
+                            (staffId ? `ID: ${staffId}` : "Not available")
+                          }
+                        />
+                        <DetailRow
+                          label="Staff Code"
+                          value={
+                            staff?.staffCode || staff?.code || "Not available"
+                          }
+                        />
+                        <DetailRow
+                          label="Staff Email"
+                          value={staff?.email || "Not available"}
+                        />
+                        <DetailRow
+                          label="Staff Phone"
+                          value={staff?.phoneNumber || "Not available"}
+                        />
+                        <DetailRow
+                          label="Assigned By"
+                          value={
+                            assignedProvider?.fullName ||
+                            assignedProvider?.businessName ||
+                            (assignedProviderId
+                              ? `ID: ${assignedProviderId}`
+                              : "Not available")
+                          }
+                        />
+                        <DetailRow
+                          label="Assigned At"
+                          value={formatDateTime(assignment?.assignedAt)}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  No staff assigned
+                </p>
+              )}
+            </div>
+          </Card>
+        )}
 
         <Card extra="w-full p-6">
           <SectionTitle
@@ -490,6 +765,7 @@ const BookingDetails = () => {
           </div>
         </Card>
 
+        {booking?.providerId && (
         <Card extra="w-full p-6">
           <div className="mb-4 flex items-start gap-3">
             {provider?.profilePicture ? (
@@ -537,7 +813,10 @@ const BookingDetails = () => {
             />
           </div>
         </Card>
+        )}
 
+        {!isBusinessBooking && (
+          <>
         <Card extra="w-full p-6 md:col-span-2 xl:col-span-3">
           <SectionTitle
             icon={MdInfo}
@@ -668,6 +947,8 @@ const BookingDetails = () => {
             </p>
           )}
         </Card>
+          </>
+        )}
 
         <Card extra="w-full p-6 md:col-span-2 xl:col-span-3">
           <SectionTitle

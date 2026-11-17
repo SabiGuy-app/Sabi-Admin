@@ -163,6 +163,7 @@ const KYCPage = () => {
     return "KYC Incomplete";
   };
   const jobList = Array.isArray(provider?.job) ? provider.job : [];
+  const serviceList = Array.isArray(provider?.service) ? provider.service : [];
 
   const allWorkPictures = (provider?.workVisuals || []).flatMap((item) =>
     Array.isArray(item?.pictures) ? item.pictures : []
@@ -400,6 +401,72 @@ const KYCPage = () => {
             </div>
           </div>
         </Card>
+
+        {!isServiceUser && (
+          <Card extra="w-full p-6">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-300">
+                <MdBadge className="h-5 w-5" />
+              </div>
+              <h3 className="text-lg font-bold text-navy-700 dark:text-white">
+                Services Offered
+              </h3>
+            </div>
+            {serviceList.length > 0 ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {serviceList.map((service, index) => {
+                  const pricingEntries =
+                    service?.pricingModel &&
+                    typeof service.pricingModel === "object" &&
+                    !Array.isArray(service.pricingModel)
+                      ? Object.entries(service.pricingModel)
+                      : [];
+
+                  return (
+                    <div
+                      key={service?._id || index}
+                      className="rounded-lg border border-gray-100 p-3 text-sm dark:border-gray-700"
+                    >
+                      <p className="font-semibold text-navy-700 dark:text-white">
+                        {service?.serviceName || `Service ${index + 1}`}
+                      </p>
+                      {service?.duration && (
+                        <p className="mt-1 text-gray-600 dark:text-gray-400">
+                          Duration: {service.duration}
+                        </p>
+                      )}
+                      {pricingEntries.length > 0 ? (
+                        <div className="mt-2 space-y-1 text-gray-600 dark:text-gray-400">
+                          {pricingEntries.map(([model, price]) => (
+                            <p key={model}>
+                              {model
+                                .replace(/[_-]/g, " ")
+                                .replace(/\b\w/g, (letter) =>
+                                  letter.toUpperCase()
+                                )}
+                              :{" "}
+                              {typeof price === "number"
+                                ? `₦${price.toLocaleString("en-NG")}`
+                                : String(price)}
+                            </p>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="mt-1 text-gray-500 dark:text-gray-400">
+                          Pricing not provided
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                No services listed
+              </p>
+            )}
+          </Card>
+        )}
 
         {!isServiceUser && (
           <Card extra="w-full p-6">

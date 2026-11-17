@@ -27,6 +27,26 @@ const formatDateTime = (value) => {
 };
 
 const formatBool = (value) => (value ? "Yes" : "No");
+const servicePricingEntries = (service) => {
+  const model = service?.pricingModel;
+  if (model && typeof model === "object" && !Array.isArray(model)) {
+    return Object.entries(model);
+  }
+  if (model) return [[model, service?.price ?? "Not provided"]];
+  if (service?.price !== undefined && service?.price !== null) {
+    return [["Price", service.price]];
+  }
+  return [];
+};
+const pricingLabel = (value) =>
+  String(value)
+    .replace(/[_-]/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+const pricingValue = (value) => {
+  if (typeof value === "number") return `₦${value.toLocaleString("en-NG")}`;
+  if (value === undefined || value === null || value === "") return "Not available";
+  return typeof value === "object" ? JSON.stringify(value) : String(value);
+};
 
 const BusinessDetails = () => {
   const navigate = useNavigate();
@@ -194,7 +214,17 @@ const BusinessDetails = () => {
                     {services.length ? <div className="space-y-2">{services.map((service, index) => (
                       <div key={service?._id || index} className="flex flex-wrap justify-between gap-2 rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-800/50">
                         <span className="font-medium text-gray-700 dark:text-gray-200">{service?.serviceName || `Service ${index + 1}`}</span>
-                        <span className="text-gray-500 dark:text-gray-400">{service?.pricingModel || "Price"}: {service?.price ? `₦${service.price}` : "Not available"}</span>
+                        <div className="text-right text-gray-500 dark:text-gray-400">
+                          {servicePricingEntries(service).length ? (
+                            servicePricingEntries(service).map(([model, price]) => (
+                              <p key={model}>
+                                {pricingLabel(model)}: {pricingValue(price)}
+                              </p>
+                            ))
+                          ) : (
+                            <span>Pricing not available</span>
+                          )}
+                        </div>
                       </div>
                     ))}</div> : <p className="text-sm text-gray-500 dark:text-gray-400">No services listed.</p>}
                   </div>

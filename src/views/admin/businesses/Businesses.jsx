@@ -16,6 +16,25 @@ const formatDate = (value) => {
   });
 };
 
+const getBusinessCategory = (business) => {
+  const services = Array.isArray(business?.service)
+    ? business.service
+    : business?.service
+      ? [business.service]
+      : [];
+  const serviceNames = services
+    .map((service) =>
+      typeof service === "string" ? service : service?.serviceName
+    )
+    .filter(Boolean);
+
+  if (serviceNames.length > 0) return serviceNames.join(", ");
+  if (typeof business?.businessCategory === "string") {
+    return business.businessCategory;
+  }
+  return business?.businessCategory?.name || "Business";
+};
+
 const Businesses = () => {
   const navigate = useNavigate();
   const [businesses, setBusinesses] = useState([]);
@@ -52,7 +71,7 @@ const Businesses = () => {
               name: business.BusinessName || business.fullName || "Business",
               email: business.email || "No email",
               phone: business.phoneNumber || "No phone",
-              category: business.service || business.businessCategory || "Business",
+              category: getBusinessCategory(business),
               status: business.online ? "Online" : business.isOnline ? "Online" : "Offline",
               kycStatus: business.kycVerified ? "Verified" : "Pending",
               kycVerified: business.kycVerified ? "Verified" : "Pending",
