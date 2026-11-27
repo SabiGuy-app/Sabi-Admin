@@ -304,6 +304,27 @@ const userType = isProvider ? "provider" : "buyer";
             </Card>
 
             <Card extra="w-full p-6">
+              <h3 className="mb-4 text-lg font-bold text-navy-700 dark:text-white">Identity Documents</h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[
+                  { label: "NIN / Identity Document", url: user.ninImage || user.ninSlip },
+                  { label: "Facial Capture", url: user.facialCapture },
+                ].map(({ label, url }) => (
+                  <div key={label}>
+                    <p className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">{label}</p>
+                    {url ? (
+                      <a href={url} target="_blank" rel="noreferrer">
+                        <img src={url} alt={label} className="h-56 w-full rounded-xl border border-gray-200 bg-gray-50 object-contain dark:border-gray-700 dark:bg-gray-800" loading="lazy" />
+                      </a>
+                    ) : (
+                      <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">Not uploaded</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <Card extra="w-full p-6">
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-300">
                   <MdBadge className="h-5 w-5" />

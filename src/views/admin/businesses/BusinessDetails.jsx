@@ -272,6 +272,27 @@ const BusinessDetails = () => {
             </Card>
           </div>
 
+          <Card extra="mt-6 w-full p-6">
+            <h3 className="mb-4 text-lg font-bold text-navy-700 dark:text-white">KYC Identity Documents</h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[
+                { label: "NIN / Identity Document", url: business?.ninImage || business?.ninSlip },
+                { label: "Facial Capture", url: business?.facialCapture },
+              ].map(({ label, url }) => (
+                <div key={label}>
+                  <p className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">{label}</p>
+                  {url ? (
+                    <a href={url} target="_blank" rel="noreferrer">
+                      <img src={url} alt={label} className="h-64 w-full rounded-xl border border-gray-200 bg-gray-50 object-contain dark:border-gray-700 dark:bg-gray-800" loading="lazy" />
+                    </a>
+                  ) : (
+                    <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-800 dark:text-gray-400">Not uploaded</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </Card>
+
           {isServiceBusiness && imageUrls.length > 0 && (
             <Card extra="mt-6 w-full p-6">
               <h3 className="mb-4 text-lg font-bold text-navy-700 dark:text-white">Business Photos & Work</h3>

@@ -581,16 +581,16 @@ const KYCPage = () => {
               NIN/Identity Document
             </h3>
           </div>
-          {provider.ninSlip ? (
+          {(provider.ninImage || provider.ninSlip) ? (
             <div className="flex flex-col gap-4 sm:flex-row">
               <a
-                href={provider.ninSlip}
+                href={provider.ninImage || provider.ninSlip}
                 target="_blank"
                 rel="noreferrer"
                 className="group block flex-1 overflow-hidden rounded-xl border-2 border-purple-200 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg dark:border-purple-800 dark:bg-navy-800"
               >
                 <img
-                  src={provider.ninSlip}
+                  src={provider.ninImage || provider.ninSlip}
                   alt="NIN Slip"
                   className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
@@ -614,6 +614,25 @@ const KYCPage = () => {
                 NIN document not uploaded
               </p>
             </div>
+          )}
+        </Card>
+
+        <Card extra="w-full p-6">
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300">
+              <MdBadge className="h-5 w-5" />
+            </div>
+            <h3 className="text-lg font-bold text-navy-700 dark:text-white">
+              Facial Capture
+            </h3>
+          </div>
+          {provider.facialCapture ? (
+            <a href={provider.facialCapture} target="_blank" rel="noreferrer" className="group block max-w-md overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700">
+              <img src={provider.facialCapture} alt="Facial capture" className="h-64 w-full object-contain bg-gray-50 dark:bg-gray-800" />
+              <p className="p-3 text-center text-sm font-medium text-gray-700 dark:text-gray-300">View full image</p>
+            </a>
+          ) : (
+            <p className="rounded-lg bg-yellow-50 p-4 text-sm text-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-300">Facial capture not uploaded</p>
           )}
         </Card>
 
