@@ -282,6 +282,23 @@ export const productsAPI = {
     }),
 };
 
+export const productOrdersAPI = {
+  getProductOrders: (filters = {}, options = {}) => {
+    const query = new URLSearchParams();
+    if (filters.fulfillmentType) {
+      query.set("fulfillmentType", filters.fulfillmentType);
+    }
+    if (filters.status) {
+      query.set("status", filters.status);
+    }
+    const queryString = query.toString();
+    return apiGet(
+      `/admin/product-orders${queryString ? `?${queryString}` : ""}`,
+      options
+    );
+  },
+};
+
 /**
  * Transactions API endpoints
  */
@@ -359,6 +376,7 @@ const apiService = {
   kycAPI,
   marketplaceAPI,
   productsAPI,
+  productOrdersAPI,
   transactionsAPI,
   bookingsAPI,
 };

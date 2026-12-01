@@ -18,6 +18,7 @@ import KYCList from "views/admin/kyc/KYCList";
 import KYCPage from "views/admin/kyc/kyc";
 import InviteAdmin from "views/admin/InviteAdmin";
 import Products from "views/admin/products/Products";
+import Orders from "views/admin/orders/Orders";
 
 // Auth Imports
 import SignIn from "views/auth/SignIn";
@@ -37,6 +38,7 @@ import {
   MdVerified,
   MdPersonAddAlt1,
   MdInventory2,
+  MdShoppingBag,
 } from "react-icons/md";
 
 const routes = [
@@ -89,6 +91,13 @@ const routes = [
     path: "products",
     icon: <MdInventory2 className="h-6 w-6" />,
     component: <Products />,
+  },
+  {
+    name: "Product Orders",
+    layout: "/admin",
+    path: "orders",
+    icon: <MdShoppingBag className="h-6 w-6" />,
+    component: <Orders />,
   },
   {
     name: "Product Review",
