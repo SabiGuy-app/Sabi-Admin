@@ -257,6 +257,12 @@ export const kycAPI = {
     apiPatch(`/admin/providers/${providerId}/kyc/dispute`, { reason }),
 };
 
+/** Admin email API endpoints */
+export const adminEmailAPI = {
+  send: (emails, template, firstName) =>
+    apiPost("/admin/emails/send", { emails, template, firstName }),
+};
+
 /**
  * Marketplace API endpoints
  */

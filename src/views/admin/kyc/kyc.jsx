@@ -14,7 +14,13 @@ import {
   MdDirectionsCar,
 } from "react-icons/md";
 import Card from "components/card";
-import { kycAPI, userAPI } from "services/api";
+import { adminEmailAPI, kycAPI, userAPI } from "services/api";
+
+const EMAIL_TEMPLATES = [
+  { value: "NinVerificationMail", label: "NIN verification" },
+  { value: "CompleteKycMail", label: "Complete KYC" },
+  { value: "AddServicesAndProductsMail", label: "Add services and products" },
+];
 
 const KYCPage = () => {
   const navigate = useNavigate();
@@ -29,6 +35,8 @@ const KYCPage = () => {
   const [error, setError] = useState(null);
   const [approving, setApproving] = useState(false);
   const [rejecting, setRejecting] = useState(false);
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailTemplate, setEmailTemplate] = useState(EMAIL_TEMPLATES[0].value);
   const [rejectReason, setRejectReason] = useState("");
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [toast, setToast] = useState(null);
@@ -121,6 +129,28 @@ const KYCPage = () => {
       showToast(`Error rejecting KYC: ${err.message}`, "error");
     } finally {
       setRejecting(false);
+    }
+  };
+
+  const handleSendEmail = async () => {
+    const firstName = provider?.firstName || provider?.fullName?.trim().split(/\s+/)[0];
+    if (!provider?.email) {
+      showToast("This account has no email address.", "error");
+      return;
+    }
+    if (!firstName) {
+      showToast("Could not determine the recipient's first name.", "error");
+      return;
+    }
+
+    try {
+      setSendingEmail(true);
+      await adminEmailAPI.send(provider.email, emailTemplate, firstName);
+      showToast("Email sent successfully!");
+    } catch (err) {
+      showToast(`Error sending email: ${err.message}`, "error");
+    } finally {
+      setSendingEmail(false);
     }
   };
 
@@ -298,6 +328,32 @@ const KYCPage = () => {
       </div>
 
       {/* Action Buttons */}
+      <div className="mb-6 flex flex-wrap items-end gap-3">
+        <div>
+          <label htmlFor="kyc-email-template" className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+            Email template
+          </label>
+          <select
+            id="kyc-email-template"
+            value={emailTemplate}
+            onChange={(event) => setEmailTemplate(event.target.value)}
+            className="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 dark:border-gray-700 dark:bg-navy-800 dark:text-white"
+          >
+            {EMAIL_TEMPLATES.map((template) => (
+              <option key={template.value} value={template.value}>{template.label}</option>
+            ))}
+          </select>
+        </div>
+        <button
+          onClick={handleSendEmail}
+          disabled={sendingEmail || !provider.email}
+          className="inline-flex items-center gap-2 rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-blue-600 disabled:opacity-50"
+        >
+          <MdEmail className="h-4 w-4" />
+          {sendingEmail ? "Sending..." : "Send email"}
+        </button>
+      </div>
+
       {!provider.kycVerified && (
         <div className="mb-6 flex gap-3">
           <button
