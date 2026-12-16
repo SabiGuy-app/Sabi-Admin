@@ -43,6 +43,8 @@ const Businesses = () => {
   const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [search, setSearch] = useState({ name: "", email: "" });
+  const [appliedSearch, setAppliedSearch] = useState({ name: "", email: "" });
   const itemsPerPage = 10;
 
   useEffect(() => {
@@ -53,7 +55,7 @@ const Businesses = () => {
           activeTab === "online"
             ? businessAPI.getOnlineBusinesses
             : businessAPI.getAllBusinesses;
-        const data = await fetcher(currentPage, itemsPerPage);
+        const data = await fetcher(currentPage, itemsPerPage, appliedSearch);
         const payload = data?.data ?? data ?? {};
         const list = Array.isArray(data?.data)
           ? data.data
@@ -138,7 +140,7 @@ const Businesses = () => {
     };
 
     fetchBusinesses();
-  }, [activeTab, currentPage]);
+  }, [activeTab, currentPage, appliedSearch]);
 
   const handleViewDetails = (business) => {
     navigate(`/admin/business-details/${business.id}`, { state: { user: business.raw } });
@@ -187,6 +189,11 @@ const Businesses = () => {
       </div>
 
       <Card extra="w-full h-full sm:overflow-auto px-2 py-4">
+        {activeTab === "businesses" && <form onSubmit={(event) => { event.preventDefault(); setCurrentPage(1); setAppliedSearch(search); }} className="mb-5 flex flex-wrap gap-3 px-2">
+          <input aria-label="Search businesses by name" value={search.name} onChange={(event) => setSearch({ ...search, name: event.target.value })} placeholder="Search by name" className="min-w-[200px] rounded-lg border border-gray-200 px-3 py-2 text-sm dark:border-gray-700 dark:bg-navy-800 dark:text-white" />
+          <input aria-label="Search businesses by email" value={search.email} onChange={(event) => setSearch({ ...search, email: event.target.value })} placeholder="Search by email" className="min-w-[200px] rounded-lg border border-gray-200 px-3 py-2 text-sm dark:border-gray-700 dark:bg-navy-800 dark:text-white" />
+          <button type="submit" className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white">Search</button>
+        </form>}
         {loading && (
           <div className="flex items-center justify-center py-12">
             <div className="text-center">

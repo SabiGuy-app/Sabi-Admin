@@ -138,21 +138,28 @@ export const apiDelete = (endpoint, options = {}) => {
  * User API endpoints
  */
 export const userAPI = {
+  // Build list query strings with optional name and email filters.
+  buildListQuery: (page, limit, filters = {}) => {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (filters.name?.trim()) params.set("name", filters.name.trim());
+    if (filters.email?.trim()) params.set("email", filters.email.trim());
+    return params.toString();
+  },
   // Get all service providers
-  getServiceProviders: (page = 1, limit = 10) =>
-    apiGet(`/users/providers?page=${page}&limit=${limit}`),
+  getServiceProviders: (page = 1, limit = 10, filters = {}) =>
+    apiGet(`/users/providers?${userAPI.buildListQuery(page, limit, filters)}`),
 
   // Get all online providers
   getOnlineProviders: (page = 1, limit = 10) =>
     apiGet(`/admin/online-providers?page=${page}&limit=${limit}`),
 
   // Get all service users (buyers)
-  getServiceUsers: (page = 1, limit = 10) =>
-    apiGet(`/users/buyers?page=${page}&limit=${limit}`),
+  getServiceUsers: (page = 1, limit = 10, filters = {}) =>
+    apiGet(`/users/buyers?${userAPI.buildListQuery(page, limit, filters)}`),
 
   // Get all users
-  getAllUsers: (page = 1, limit = 10) =>
-    apiGet(`/users?page=${page}&limit=${limit}`),
+  getAllUsers: (page = 1, limit = 10, filters = {}) =>
+    apiGet(`/users?${userAPI.buildListQuery(page, limit, filters)}`),
 
   // Get user by ID
   getUserById: (userId) => apiGet(`/users/${userId}`),
@@ -166,8 +173,12 @@ export const userAPI = {
 };
 
 export const businessAPI = {
-  getAllBusinesses: (page = 1, limit = 10) =>
-    apiGet(`/businesses/getAllBusinesses?page=${page}&limit=${limit}`),
+  getAllBusinesses: (page = 1, limit = 10, filters = {}) => {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (filters.name?.trim()) params.set("name", filters.name.trim());
+    if (filters.email?.trim()) params.set("email", filters.email.trim());
+    return apiGet(`/businesses/getAllBusinesses?${params.toString()}`);
+  },
 
   getOnlineBusinesses: (page = 1, limit = 10) =>
     apiGet(`/admin/online-businesses?page=${page}&limit=${limit}`),

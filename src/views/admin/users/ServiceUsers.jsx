@@ -14,12 +14,14 @@ const ServiceUsers = () => {
   const itemsPerPage = 10;
   const [totalPages, setTotalPages] = useState(0);
   const [hasNext, setHasNext] = useState(false);
+  const [search, setSearch] = useState({ name: "", email: "" });
+  const [appliedSearch, setAppliedSearch] = useState({ name: "", email: "" });
 
   useEffect(() => {
     const fetchUsers = async () => {
       try {
         setLoading(true);
-        const data = await userAPI.getServiceUsers(currentPage, itemsPerPage);
+        const data = await userAPI.getServiceUsers(currentPage, itemsPerPage, appliedSearch);
 
         // Filter only service users (role === "buyer")
         const list = data?.data || data || [];
@@ -76,7 +78,7 @@ const ServiceUsers = () => {
     };
 
     fetchUsers();
-  }, [currentPage]);
+  }, [currentPage, appliedSearch]);
 
   const getStatusColor = (status) => {
     switch (status) {
@@ -171,6 +173,11 @@ const ServiceUsers = () => {
         </div>
       </h3>
       <Card extra="w-full h-full sm:overflow-auto px-2 py-4">
+        <form onSubmit={(event) => { event.preventDefault(); setCurrentPage(1); setAppliedSearch(search); }} className="mb-5 flex flex-wrap gap-3 px-2">
+          <input aria-label="Search buyers by name" value={search.name} onChange={(event) => setSearch({ ...search, name: event.target.value })} placeholder="Search by name" className="min-w-[200px] rounded-lg border border-gray-200 px-3 py-2 text-sm dark:border-gray-700 dark:bg-navy-800 dark:text-white" />
+          <input aria-label="Search buyers by email" value={search.email} onChange={(event) => setSearch({ ...search, email: event.target.value })} placeholder="Search by email" className="min-w-[200px] rounded-lg border border-gray-200 px-3 py-2 text-sm dark:border-gray-700 dark:bg-navy-800 dark:text-white" />
+          <button type="submit" className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white">Search</button>
+        </form>
         {loading && (
           <div className="flex items-center justify-center py-12">
             <div className="text-center">
